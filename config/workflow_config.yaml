@@ -1,0 +1,115 @@
+agents:
+  - name: PlayerAgent
+    entrypoint: agents/player_agent.py
+    requirements:
+      - requests==2.34.2
+    functions:
+      - name: profile
+        arguments:
+          - name: name
+            type: str
+        returns:
+          type: dict
+      - name: game_log
+        arguments:
+          - name: player_id
+            type: int
+          - name: season
+            type: str
+        returns:
+          type: list
+
+  - name: ScheduleAgent
+    entrypoint: agents/schedule_agent.py
+    requirements:
+      - requests==2.34.2
+    functions:
+      - name: next_game
+        arguments:
+          - name: team_id
+            type: int
+          - name: season
+            type: str
+        returns:
+          type: dict
+      - name: team_games
+        arguments:
+          - name: team_id
+            type: int
+          - name: season
+            type: str
+        returns:
+          type: list
+
+  - name: InjuryAgent
+    entrypoint: agents/injury_agent.py
+    requirements:
+      - requests==2.34.2
+    functions:
+      - name: report
+        arguments:
+          - name: team_nicknames
+            type: list[str]
+        returns:
+          type: dict
+
+  - name: DefenseAgent
+    entrypoint: agents/defense_agent.py
+    requirements:
+      - requests==2.34.2
+    functions:
+      - name: team_ratings
+        arguments:
+          - name: season
+            type: str
+        returns:
+          type: dict
+
+  - name: AnalysisAgent
+    entrypoint: agents/analysis_agent.py
+    functions:
+      - name: project
+        arguments:
+          - name: player
+            type: dict
+          - name: games
+            type: list
+          - name: previous_games
+            type: list
+          - name: team_games
+            type: list
+          - name: next_game
+            type: dict
+          - name: ratings
+            type: dict
+          - name: injuries
+            type: dict
+        returns:
+          type: dict
+
+  - name: ScoutAgent
+    entrypoint: agents/scout_agent.py
+    requirements:
+      - openai==3.59.0
+    functions:
+      - name: write
+        arguments:
+          - name: analysis
+            type: dict
+        returns:
+          type: str
+
+  - name: Workflow
+    entrypoint: agents/workflow.py
+    functions:
+      - name: main
+        arguments:
+          - name: query
+            type: str
+        returns:
+          type: dict
+
+endpoint:
+  routes:
+    - agent: Workflow
+      method: main
