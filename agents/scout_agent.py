@@ -3,21 +3,22 @@ import os
 
 import openai
 
-MODEL = os.getenv("OPENAI_MODEL", "gpt-4.1-mini")
+MODEL_URL = os.getenv("CANYONOS_MODEL_URL", "https://app.canyonos.ai/gateway/v1")
+MODEL_ID = os.getenv("CANYONOS_MODEL_ID", "deepseek-ai/DeepSeek-V4.1-Flash")
 
 
 class ScoutAgent:
     def write(self, analysis: dict) -> str:
-        if not os.getenv("OPENAI_API_KEY"):
-            print("ScoutAgent: OPENAI_API_KEY is not set; using templated overview.")
+        if not os.getenv("CANYONOS_MODEL_KEY"):
+            print("ScoutAgent: CANYONOS_MODEL_KEY is not set; using templated overview.")
             return _templated(analysis)
         client = openai.OpenAI(
-            api_key=os.environ["OPENAI_API_KEY"],
-            base_url=os.getenv("OPENAI_BASE_URL", "https://api.openai.com/v1"),
+            api_key=os.environ["CANYONOS_MODEL_KEY"],
+            base_url=MODEL_URL,
         )
         try:
             response = client.chat.completions.create(
-                model=MODEL,
+                model=MODEL_ID,
                 messages=[
                     {
                         "role": "user",
@@ -27,7 +28,7 @@ class ScoutAgent:
                 ],
             )
         except openai.OpenAIError as error:
-            print(f"ScoutAgent: OpenAI call failed ({error}); using templated overview.")
+            print(f"ScoutAgent: model call failed ({error}); using templated overview.")
             return _templated(analysis)
         return response.choices[0].message.content or _templated(analysis)
 
